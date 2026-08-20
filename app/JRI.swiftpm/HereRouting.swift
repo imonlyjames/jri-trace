@@ -114,6 +114,13 @@ struct JRRouteSolution: Sendable {
     let notices: [JRRouteNotice]
     /// Turn-by-turn, in route order, offsets indexing `geometry`.
     let maneuvers: [JRManeuver]
+    /// HERE's TYPICAL (historical, time-of-day) drive time in minutes — the personal-fusion baseline
+    /// for `HERELive − HERETypical`. Present only when HERE returned it for EVERY leg; one missing leg
+    /// ⇒ nil, because a partial sum would understate a multi-stop run. nil means "no baseline", never
+    /// zero — the predictor must guard on it. Nothing consumes this yet (Phase 0 plumbing only).
+    let typicalDriveMinutes: Double?
+    /// HERE's BASE (free-flow, non-time-aware) drive time in minutes, same leg-complete rule, else nil.
+    let baseDriveMinutes: Double?
 }
 
 /// One restriction/notice as HERE reported it. `title` is the provider's own sentence; `severity` is
@@ -306,7 +313,18 @@ actor HereRouting {
         let names: [SpanName]?
     }
     private struct SpanName: Decodable { let value: String }
-    private struct Summary: Decodable { let duration: Double; let length: Double }
+    /// `duration` is HERE's live/dynamic drive time (traffic-aware when `departureTime` was sent).
+    /// `typicalDuration` (historical, time-of-day) and `baseDuration` (free-flow) are what the
+    /// JRI-learns-the-run fusion needs (`HERELive − HERETypical`); HERE returns them only when
+    /// available, so they decode as OPTIONALS and stay nil when absent — the fusion layer treats nil
+    /// as "no HERE baseline", never as zero. Populating `typicalDuration` needs a time-aware request
+    /// (a `departureTime`, already sent conditionally); `baseDuration` rides the summary regardless.
+    private struct Summary: Decodable {
+        let duration: Double
+        let length: Double
+        let typicalDuration: Double?
+        let baseDuration: Double?
+    }
     private struct Transport: Decodable { let mode: String }
     /// ORDER-WIRE · HERE returns `title` and `severity` alongside `code` on every notice, and this
     /// struct decoded ONLY the code — so the paid truck check's own promise ("every violation
@@ -336,10 +354,16 @@ actor HereRouting {
         var codes: [String] = []
         var decodedNotices: [JRRouteNotice] = []
         var maneuvers: [JRManeuver] = []
+        // HERE's typical/base durations are optional per section; a run total is honest only when
+        // EVERY leg reports one, so collect the parts and require a full set before summing (below).
+        var typicalParts: [Double] = []
+        var baseParts: [Double] = []
 
         for (i, section) in route.sections.enumerated() {
             totalMeters += section.summary.length
             totalSeconds += section.summary.duration
+            if let t = section.summary.typicalDuration { typicalParts.append(t) }
+            if let b = section.summary.baseDuration { baseParts.append(b) }
             let fromId = i < nodes.count ? nodes[i].id : (nodes.first?.id ?? "")
             let toId = (i + 1) < nodes.count ? nodes[i + 1].id : (nodes.last?.id ?? "")
             legs.append(JRRouteLeg(fromId: fromId, toId: toId,
@@ -373,6 +397,13 @@ actor HereRouting {
         // The provider's own answer about what it actually applied — not an echo of what we asked.
         let applied = route.sections.allSatisfy { $0.transport.mode == "truck" }
 
+        // Leg-complete rule: a typical/base TOTAL is honest only when EVERY leg reported one; a single
+        // missing leg ⇒ nil, never a partial sum that would understate a multi-stop run.
+        let typicalMinutes: Double? = typicalParts.count == route.sections.count
+            ? typicalParts.reduce(0, +) / 60 : nil
+        let baseMinutes: Double? = baseParts.count == route.sections.count
+            ? baseParts.reduce(0, +) / 60 : nil
+
         return JRRouteSolution(miles: totalMeters / 1609.344,
                                driveMinutes: totalSeconds / 60,
                                legs: legs,
@@ -382,6 +413,8 @@ actor HereRouting {
                                rigDimensionsSupplied: rigSupplied,   // true only when `rig` was actually sent
                                noticeCodes: codes,
                                notices: decodedNotices,
-                               maneuvers: maneuvers)
+                               maneuvers: maneuvers,
+                               typicalDriveMinutes: typicalMinutes,
+                               baseDriveMinutes: baseMinutes)
     }
 }
