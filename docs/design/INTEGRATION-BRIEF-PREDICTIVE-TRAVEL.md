@@ -9,8 +9,61 @@
 snapshot **cut `JRI-B-08-19-11-20-00`** at `app/JRI.swiftpm/` — not James's live
 `/Users/husband/JRI V4 0001` working tree. Every `file:line` below is from that snapshot. If the
 live tree has moved since the 2026-08-19 zip, re-verify the cited seams before landing code.
-Nothing here has been built or run. No product rulings are made; open rulings are collected in
-Phase C.
+Nothing here has been built or run. **Rulings and review-driven refinements landed 2026-08-20 are
+recorded in the Decisions block immediately below and take precedence over any earlier wording in
+§§1–10.**
+
+---
+
+## Decisions — rulings + review refinements (2026-08-20)
+
+### Rulings (James)
+- **HERE `typicalDuration`/`baseDuration` decode — GO. LANDED this pass** in `HereRouting.swift`
+  (optional decode + leg-complete totals surfaced as `JRRouteSolution.typicalDriveMinutes` /
+  `.baseDriveMinutes`; nothing consumes them yet). Rung: edited + statically self-checked, **not
+  compiled** (no toolchain in this chair).
+- **Background location — OUT for the first cut.** MVP is **foreground-only**. Isolate the location
+  session config so enabling background modes later is a trivial one-line change, but do **not** build
+  the App-Review / privacy-UX / battery path until the foreground evidence loop is proven.
+- **Personal Travel Prediction — opt-in OFF by default.**
+- **Sequence — Ready to Roll BEFORE the breadcrumb MVP.** Ready to Roll ships on deterministic HERE
+  facts first to establish the signature surface; the personal layer plugs in later.
+- **Heatmap — DEFERRED. Not MVP.**
+- **Blocked-work — confirmed clear.** The §6 Anchor confinement ticket (silence law, forbidden
+  inventory, mangled-stop-name rules) does **not** block the headless breadcrumb pipeline. Keep
+  recording isolated from ownship / drive-mode rendering.
+
+### Review-driven refinements (folded; each extends the section noted)
+1. **Prediction calibration loop** (extends §5, §9) — per completed trip, persist: JRI's prediction,
+   HERE's estimate, the actual, whether the route variant matched, whether arrival fell in the
+   predicted window. Derive `MAE(HERE)` vs `MAE(JRI)`, % arrivals within window, false-confidence
+   rate, variant-misclassification rate. This is the instrument that proves JRI is actually better,
+   not just louder — a required honesty mechanism, not analytics polish.
+2. **Reliability-tail planning for deadlines** (extends §5, §6) — when the driver has an arrival
+   deadline, plan toward the tail (≈ **P75 + buffer**), not the median. "If you must be there by
+   9:00, plan for the slower end of your history." Median stays the default central estimate; the
+   tail governs deadline-critical planning.
+3. **Explicit, recoverable trip state machine** (extends §4, §5) —
+   `enum JRTripState { inactive, preparing, active, paused, possiblyEnded, ended }`. Never infer trip
+   state from scattered booleans; persist enough to recover an in-progress trip across app
+   termination / crash / restart / permission change / background suspension. A crash mid-drive must
+   not silently lose the trip.
+4. **Map-match confidence weighting + unusual-trip exclusion** (extends §5, §9) — store map-match
+   confidence per trip; low-confidence trips are marked provisional and must not strongly move
+   predictions; let the driver flag a trip as unusual (accident / detour / weather / loading /
+   wrong-route / one-off) to exclude it from learning. Weak or atypical evidence must not poison a
+   variant's statistics.
+5. **Advisory operating-hours language** (extends §6, §10) — Places hours are advisory: render
+   "Reported closes 4:00 PM", never "Guaranteed open"; a driver-entered appointment/window
+   **outranks** third-party hours. (Direct application of never-fake-data.)
+6. **Combine-consistent observation** (extends §2, §4) — the app is `@Published`/Combine today with a
+   pending wholesale Observation migration; the breadcrumb module observes `JRLocation.shared.$fix`
+   via Combine and does **not** introduce `@Observable`, to avoid a half-migrated codebase. It
+   migrates with the rest when that sweep happens.
+
+> **Pending:** `JRI-AGENT-REVIEW.md` §7–22 (Apple coding techniques, engine-by-engine advice, risk
+> register, acceptance criteria) are **not yet ingested** — the attachment did not reach this
+> session. A further refinement pass will fold them in once received.
 
 ---
 
@@ -362,9 +415,12 @@ The boundary the tickets demand is **already enforced in code** — build to it,
 | 5 · Ready to Roll | Enrich the `.route`+`isPlanned` preview: briefing, verification, timeline | `RouteHub.swift` / `Window.swift` | Yes (Phase-One interface); can run on HERE facts alone, before Phase 1–4 |
 | 6 · Fusion | `PersonalBaseline + (HERELive − HERETypical)`, confidence, departure-time | predictor | Needs Phase 0 + real trip data first |
 
-Note the two independent fronts: **Ready to Roll (Phase 5) can proceed now on HERE facts** without
-any breadcrumb work; **breadcrumb recording (Phase 1) is gated on the background-location ruling** for
-anything beyond foreground.
+**Ruled order (2026-08-20):** Phase 0 (HERE fields) is **landed**. **Ready to Roll (Phase 5) ships
+FIRST**, on deterministic HERE facts — it is the signature surface and needs no breadcrumb work.
+Then Phase 1–2 record + understand **foreground-only** (background location is OUT for the first cut;
+keep the session config isolated so enabling background is a later one-line change). Phase 4 speak
+and Phase 6 fusion follow once real trip data exists. **Phase 3 heatmap is deferred** (not MVP).
+Personal prediction is **opt-in OFF** by default.
 
 ---
 
@@ -433,6 +489,14 @@ and we validate before anything else.
 ---
 
 ## Phase C — questions that need James's ruling
+
+> **RESOLVED 2026-08-20 (James).** (1) GO — HERE fields landed this pass. (2) Background location OUT
+> for the first cut; foreground-only MVP, session config kept isolated for a trivial later enable.
+> (3) Personal prediction opt-in OFF by default. (4) Ready to Roll BEFORE the breadcrumb MVP (ships
+> on HERE facts first). (5) Heatmap deferred, not MVP. (6) Confirmed — the §6 Anchor confinement
+> ticket does not block the headless recording pipeline; keep recording isolated from ownship / drive
+> rendering. Original questions kept below as the record.
+
 1. **Begin code now?** Land the Phase B HERE-fields step (safe, additive), or keep everything as
    plan until you review?
 2. **Background location** — request Always + add the plist background mode + `allowsBackground
