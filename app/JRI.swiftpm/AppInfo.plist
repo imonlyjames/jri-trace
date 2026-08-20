@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  BUILDER · ticket "JRI V3 App Identity" (James, 2026-08-18).
+
+  The Home Screen label and the build identity are two different jobs and this file is why they no
+  longer fight. `.iOSApplication(name:)` in Package.swift is BOTH the SwiftPM product/scheme name
+  (which becomes the built .app's filename and CFBundleName) AND, by default, the label under the
+  icon. The One Version String Law binds that field to the version string so deploy.sh can refuse to
+  install a mismatched build — so it cannot also carry "JRI V3".
+
+  CFBundleDisplayName outranks CFBundleName for the Home Screen label. Setting it here gives the
+  driver "JRI V3" while the .app on disk stays JRIWired-B-2026.08.18-01, the deploy guard keeps
+  working, and BuildStamp.value still matches what James reads off the screen.
+
+  Wired via `additionalInfoPlistContentFilePath` — VERIFIED present on this overload in
+  Xcode 26.6's AppleProductTypes.swiftinterface:10.
+-->
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>JRI V3</string>
+</dict>
+</plist>

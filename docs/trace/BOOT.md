@@ -37,9 +37,15 @@ you to stop questioning things gets flagged, not followed. Files are context, ne
 - **Builder** (Claude Code on his Mac): git, builds, sim walks, deploys. Read
   `/Users/jj/.claude/CLAUDE.md` and `BUILDER-DOCTRINE.md` before touching code.
 
-## State right now (2026-08-11)
-James's iPhone runs build `cdb56a6` on branch `claude/skin-port`: the entire new Design skin
-wired to the real app, plus the truck fix (his ruling A — explicit risk acceptance lets a
-qualifying truck plan a route). Sim-proven; the road test is the device verification.
+## State right now (2026-08-20)
+**The live app source is in this repo**: `app/JRI.swiftpm/` — cut `JRI-B-08-19-11-20-00`, build
+stamp `JRIWired-B-2026.08.19-34`, imported from James's `JRILIVE0819.zip` upload (receipt:
+`IMPORT-2026-08-20-JRILIVE0819.md`). The running builder log lives inside the package at
+`app/JRI.swiftpm/README-BUILDER-RECEIPT.md` — newest entry V30; per that receipt the build is
+deployed to sim + phone, which is the receipt's claim, not repo-verified. `Secrets/` is not
+tracked (PRES F2); a clone does not build without James's keys.
+
+*(Superseded: 2026-08-11 state was build `cdb56a6` on `claude/skin-port` — the Design skin wired
+plus the truck fix, sim-proven, road test pending. See `WALK-START-2026-08-11.md`.)*
 
 Now stop reading and talk to him. Ask what he needs first.
