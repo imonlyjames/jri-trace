@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fcvh · window bottom-edge geometry (illustration, not a capture)</title>
+<style>
+  :root{
+    --bg:#0B0D10; --screen:#12151A; --data:#F4F1E9; --unknown:#94A1AD;
+    --truth:#7FC98B; --voice:#6FA8DC; --stroke:#5A6B7A; --band:#000;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#07090c;color:var(--data);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:28px;padding:40px 20px}
+  h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .sub{color:var(--unknown);font-size:13px;max-width:640px;text-align:center;text-wrap:pretty}
+  .flag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#F2C63C;
+        border:1px solid rgba(242,198,60,.4);border-radius:999px;padding:5px 12px}
+  .row{display:flex;gap:32px;flex-wrap:wrap;justify-content:center}
+  figure{display:flex;flex-direction:column;align-items:center;gap:12px}
+  figcaption{font-size:12px;color:var(--unknown);max-width:300px;text-align:center;text-wrap:pretty}
+  figcaption b{color:var(--data)}
+  /* phone */
+  .phone{width:300px;height:600px;border-radius:44px;background:var(--bg);position:relative;overflow:hidden;
+         box-shadow:0 0 0 10px #1b1f24,0 20px 60px rgba(0,0,0,.6)}
+  .map{position:absolute;inset:0;background:
+        repeating-linear-gradient(58deg,#15191d 0 34px,#111417 34px 70px),
+        repeating-linear-gradient(-32deg,rgba(255,255,255,.02) 0 40px,transparent 40px 92px);}
+  .statusbar{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;
+        justify-content:space-between;padding:0 26px;font-size:13px;font-weight:700;z-index:5}
+  /* the window surface */
+  .window{position:absolute;left:0;right:0;bottom:0;z-index:4}
+  .surface{background:rgba(18,21,26,.82);backdrop-filter:blur(12px);
+           border-top-right-radius:24px;border-top:1px solid rgba(255,255,255,.06)}
+  .ctl{margin:12px;height:76px;border-radius:22px;background:var(--data);color:#12151A;
+       display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-weight:800;font-size:20px}
+  .ctl .chev{font-weight:600;color:#3a3f45}
+  .ctl small{display:block;font-size:12px;font-weight:600;color:#5b6068;margin-top:2px}
+  /* home indicator */
+  .home{position:absolute;left:50%;transform:translateX(-50%);bottom:9px;width:120px;height:5px;
+        border-radius:3px;background:rgba(255,255,255,.5);z-index:6}
+  .safe{height:34px}                       /* the home-indicator region */
+  /* BEFORE: material stops above the safe region → screen shows through = dead band */
+  .before .surface{bottom:34px}
+  .before .deadband{position:absolute;left:0;right:0;bottom:0;height:34px;background:var(--band);z-index:3}
+  .before .deadband::after{content:"dead band";position:absolute;left:50%;bottom:12px;transform:translateX(-50%);
+        font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#ff6b6b;font-weight:800}
+  /* AFTER: material extends over the safe region; control padded above it */
+  .after .surface .safe{background:transparent}
+  .legend{font-size:12px;color:var(--unknown);display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:13px;height:13px;border-radius:3px;display:inline-block}
+</style>
+</head>
+<body>
+  <span class="flag">Illustration — not a device capture</span>
+  <h1>fcvh · the shared window and the bottom edge</h1>
+  <p class="sub">Diagram of the geometry only, to show the intent of the <b style="color:var(--data)">D v2026.08.13-48</b>
+     fix. It does not run the app and proves nothing about the build — the acceptance screencap comes from Builder's sim.</p>
+
+  <div class="row">
+    <figure>
+      <div class="phone before">
+        <div class="map"></div>
+        <div class="statusbar"><span>9:20</span><span>▪▪▪ ▪</span></div>
+        <div class="deadband"></div>
+        <div class="window">
+          <div class="surface">
+            <div class="ctl"><span>See my real numbers</span><span class="chev">›</span></div>
+          </div>
+        </div>
+        <div class="home"></div>
+      </div>
+      <figcaption><b>Before (-47).</b> The material stops at the control's box; the home-indicator strip
+        below shows the screen behind it — the black <b style="color:#ff6b6b">dead band</b>.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone after">
+        <div class="map"></div>
+        <div class="statusbar"><span>9:20</span><span>▪▪▪ ▪</span></div>
+        <div class="window">
+          <div class="surface">
+            <div class="ctl"><span>See my real numbers</span><span class="chev">›</span></div>
+            <div class="safe"></div>
+          </div>
+        </div>
+        <div class="home"></div>
+      </div>
+      <figcaption><b>After (-48).</b> The surface extends down by the real device inset. Material is
+        flush to the physical edge; the control still rides above the home indicator.</figcaption>
+    </figure>
+  </div>
+
+  <div class="legend">
+    <span><i class="sw" style="background:#000;box-shadow:0 0 0 1px #333 inset"></i> screen showing through (the bug)</span>
+    <span><i class="sw" style="background:rgba(18,21,26,.9)"></i> window material</span>
+    <span><i class="sw" style="background:#F4F1E9"></i> the one control</span>
+  </div>
+</body>
+</html>

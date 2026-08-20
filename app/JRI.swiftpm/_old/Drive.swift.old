@@ -1,0 +1,359 @@
+//
+//  Drive.swift
+//  JRI Skin — portrait Drive (WiredDriveScreen) + landscape Cockpit
+//
+//  DRIVE IS THE PLAN SCREEN, PUSHED IN AND ALIVE (ARCH-20260813T234501-a3f2).
+//
+//  THERE IS NO SCENE CUT BECAUSE THERE IS NO SECOND SCENE. The map, the ownship arrow and the route
+//  line are ONE PERSISTENT LAYER (`WorldLayer`, mounted once in RootView) that the plan screen and this
+//  screen are both drawn over. This screen owns PANELS and nothing else — it has no map of its own to
+//  cut to. Start drive flips a flag and animates `AppModel.camZoom`; the world underneath never
+//  unmounts, never reloads, and keeps the route drawn the whole way in.
+//
+//  This is the second attempt at continuity and the first honest one. The first animated a `pushIn`
+//  scale on THIS screen's own map instance: two maps, one replacing the other, which photographs as
+//  continuous and is a cut in the hand. If you can screenshot it and not feel it, it wasn't built.
+//
+//  WHAT THE SCREEN IS, TOP TO BOTTOM:
+//    · the stop, claiming the space the killed toolbar left (…-9c41)
+//    · three live datums — ARRIVE · MINUTES LEFT · FUEL SPENT (…-e8d7)
+//    · one panel marrying DONE HERE to the DWELL that produces it (…-b6a9)
+//    · the orb: narrator, and the single action surface when a decision is needed (…-f1c8)
+//    · the bottom slot — the driver's OWN acts, never the AI's
+//
+//  KILLED HERE, DELIBERATELY: the Ask J.R. / Target / Fuel toolbar (J.R. already lives on this screen;
+//  target is set before you roll; "Fuel" answered nothing). MILES REMAINING is gone from the ribbon —
+//  the map carries distance, and the driver buys time and money, not miles.
+//
+//  CUT THE WORDS, ONE VOICE (ARCH-20260813T235900-cut1). The AI is the only thing on this screen that
+//  talks. Every other surface is a number or an icon:
+//    · the datum labels ARRIVE / LEFT / FUEL SPENT are GONE — an arrow, an hourglass and a pump say it,
+//      and an icon reads for a driver who doesn't read.
+//    · DONE HERE and DWELL are GONE — a check-circle and a timer, same reason.
+//    · every status sentence is gone from the surfaces. "Stopped here 12 min · sensed, not started"
+//      moved INTO the orb's line, which is where words live.
+//    · button captions cut to the bone: "HOLD 3 SECONDS" → "HOLD"; "KEEP HOLDING" and "NOT SENSED YET"
+//      deleted (the fill and the icon already carry them).
+//    · an unset driver fact reads "SET" in attention, once, next to the icon of the thing that is unset.
+//  The test on every element: can it be a number? an icon? is it the AI talking? If none of those, it
+//  is not on screen.
+//
+//  C5 · ARRIVE ≠ COMPLETE (§10.6/10.7, D7/D8) survives untouched:
+//    • ARRIVED records presence and starts the dwell clock. The stop stays OPEN.
+//    • COMPLETE is a separate deliberate act behind a 3-second hold — never a tap.
+//  Nothing auto-completes, and now nothing auto-ARRIVES either: the geofence only ever OFFERS.
+//
+//  Rotating the phone to landscape reveals the full-bleed Cockpit; rotating back returns here.
+//
+
+import SwiftUI
+
+struct DriveScreen: View {
+    @EnvironmentObject private var app: AppModel
+    // The voice, the offer, the acts and the 3-second hold all live in THE WINDOW now
+    // (ARCH-20260814T010500-wndw): the companion is the app-level window's second life, not this
+    // screen's furniture. This screen owns the two data panels and the geofence stand-in. Copy law
+    // and templates moved to AppModel.jrLines, verbatim.
+
+    private var stop: Stop { app.currentStop ?? app.stops.first ?? Fixtures.stops[0] }
+    private var arrived: Bool { stop.isArrived }
+    /// The geofence has seen us here and the driver has not confirmed. This is the offer window.
+    private var offering: Bool { stop.sensedArrivalAt != nil && stop.arrivedAt == nil }
+
+    var body: some View {
+        // -80 · Drive is a moving-truck HUD.  The persistent WorldLayer remains the only map;
+        // this view places one maneuver readout over it and leaves the driver the road.
+        ZStack(alignment: .top) {
+            GlassEffectContainer(spacing: 12) {
+                nextManeuver
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .cdNight(app.nightWatch)
+        .onAppear {
+            // The camera is pushed in by `acceptRun()` — the same call that flips the screen — so the
+            // move belongs to the transition, not to this screen appearing. Nothing here touches it.
+            // WIRE: replace with the real geofence enter for currentStop. The delay stands in so the
+            //       offer can be judged on device; nothing about it commits.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { app.senseArrival(stop.id) }
+        }
+    }
+
+    /// Pixel-only fixture copy: Builder replaces these values with HERE guidance without changing
+    /// this surface.  The map, route line, truck position, and camera are not recreated here.
+    private var nextManeuver: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "arrow.turn.up.right")
+                .font(.system(size: 31, weight: .bold))
+                .frame(width: 54, height: 54)
+                .glassEffect(.regular.tint(DS.Color.truth.opacity(0.55)), in: Circle())
+            VStack(alignment: .leading, spacing: 3) {
+                Text("0.4 mi").font(DS.sans(25, .black)).tracking(-0.6)
+                Text("Turn right on Harrison St")
+                    .font(DS.sans(15, .heavy))
+                    .lineLimit(1).minimumScaleFactor(0.72)
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundColor(DS.Color.data)
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .glassEffect(.regular.tint(Color.black.opacity(0.20)), in: Capsule())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Next maneuver: turn right on Harrison Street in 0.4 miles")
+    }
+
+    // MARK: - 1 · THE HERO NAME
+
+    // Near-full-bleed, top-left, no card and no chrome above it. The screen announces WHERE YOU ARE
+    // GOING before anything else — that is the composition's premise, and it is colour-neutral.
+    // r7qv §1 · CENTRED. The hero is the destination and it now sits on the screen's axis, with the
+    // address under it and the stat panel under that — one column, symmetrical, a single line of
+    // gravity down the middle. Left-alignment was making the eye start over on every band.
+    private var heroName: some View {
+        Text(stop.name)
+            .font(DS.sans(42, .black)).tracking(-1.4)
+            .foregroundColor(DS.Color.data)
+            .lineLimit(2).minimumScaleFactor(0.55)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding(.top, 6)
+    }
+
+    // MARK: - 2 · THE ADDRESS — BREAK 2 resolved
+
+    // A place fact, not J.R. speaking, so it takes no `voice`. Quiet second line: `dataDim` text with a
+    // non-interactive pin in `unknown` (Amendment 1 — inactive chrome takes no role colour).
+    private var addressLine: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "mappin.and.ellipse").font(.system(size: 14, weight: .semibold))
+                .foregroundColor(DS.Color.unknown)
+            Text(stop.street).font(DS.sans(16, .semibold)).foregroundColor(DS.Color.dataDim)
+                .lineLimit(1).minimumScaleFactor(0.75)
+            Spacer(minLength: 0)
+        }
+        .padding(.top, 6)
+    }
+
+    // MARK: - 3 · THE THREE-STAT ROW — BREAK 1 resolved
+
+    // Engine output is `data`, the highest-contrast token in the mode, so these are the brightest thing
+    // on the screen after the name — LOUDER than the mock's blue, not quieter.
+    //
+    // TWO PRIOR RULINGS COLLIDE WITH THIS ROW AND ARE NAMED, NOT QUIETLY DROPPED (see README):
+    //   · the cut-words law (…-cut1) deleted these ALL-CAPS eyebrows. The order asks for them back, so
+    //     they return HERE ONLY, on the surface the order governs — not re-applied app-wide.
+    //   · …-e8d7 removed MILES REMAINING on purpose ("the driver buys time and money, not miles").
+    //     REMAIN restores it because the order asks. Minutes-left is NOT lost: it rides as ARRIVE's
+    //     second line, since arrive-time and minutes-left are the same arithmetic read two ways and
+    //     belong in ONE cell rather than a fourth column that would break the three-stat composition.
+    //   · FUEL SPENT is displaced by REMAIN and has no home on this surface. Flagged, not deleted
+    //     quietly — it needs a ruling. See README §Still open.
+    private var statRow: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { tl in
+            HStack(alignment: .top, spacing: 0) {
+                statCell(glyph: "location.north.fill", eyebrow: "ARRIVE",
+                         value: app.arriveClock(tl.date), sub: app.minutesLeftLabel(tl.date))
+                statDivider
+                // WIRE: ← distance remaining on the solved route [HERE v8 guidance]; fixture stands in.
+                statCell(glyph: "chart.line.uptrend.xyaxis", eyebrow: "REMAIN", value: "12.4", unit: "mi")
+                statDivider
+                // b6a9 HOLDS: the cell that SHOWS done-here is the control that sets the dwell which
+                // PRODUCES it, so the two can never disagree. Unset reads honestly and asks to be set.
+                Button { app.openDwell(stop.id) } label: {
+                    statCell(glyph: "checkmark.circle", eyebrow: "DONE HERE",
+                             value: app.doneHere(stop, now: tl.date) ?? "—:—",
+                             dim: stop.dwell == nil,
+                             sub: arrived ? app.dwellElapsed(stop, now: tl.date)
+                                          : (stop.dwell.map { AppModel.plainDuration($0) } ?? "SET DWELL"))
+                        .contentShape(Rectangle())
+                }.buttonStyle(.plain)
+            }
+            .padding(.horizontal, 6).padding(.vertical, 14)
+            .background(statPanel)
+            .padding(.top, 18)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // -57 · THE MISSING PANEL, and the root cause of the crossing. Every other element on this surface
+    // sat on material; the stat row was bare text on the live world, so the world's magenta route line
+    // ran through 4:30p and a green-ringed pin landed on the digits. Two law breaks followed from one
+    // omission: `provider` magenta decorating a `data` value it has nothing to do with, and a ring
+    // reading `truth` — driver-confirmed — sitting on a calculated arrival. Neither was a colour
+    // mistake. The fix is the panel, so nothing from the world layer can cross a number again.
+    private var statPanel: some View {
+        let shape = RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+        return GlassPane(shape: shape, tint: 0.28)
+    }
+
+    private var statDivider: some View {
+        Rectangle().fill(DS.Color.hairOverlay).frame(width: 1).frame(maxHeight: 62)
+    }
+
+    private func statCell(glyph: String, eyebrow: String, value: String,
+                          unit: String? = nil, dim: Bool = false, sub: String? = nil) -> some View {
+        VStack(spacing: 5) {
+            Image(systemName: glyph).font(.system(size: 15, weight: .semibold))
+                .foregroundColor(DS.Color.unknown).frame(height: 18)
+            Text(eyebrow).font(DS.mono(9, .heavy)).tracking(9 * 0.18)
+                .foregroundColor(DS.Color.label).lineLimit(1).minimumScaleFactor(0.8)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(value).font(DS.sans(27, .black)).tracking(-0.7)
+                    .foregroundColor(dim ? DS.Color.unknown : DS.Color.data)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                if let unit {
+                    Text(unit).font(DS.sans(13, .heavy)).foregroundColor(DS.Color.label)
+                }
+            }
+            if let sub {
+                Text(sub).font(DS.mono(9.5, .bold)).tracking(0.4)
+                    .foregroundColor(DS.Color.unknown).lineLimit(1).minimumScaleFactor(0.7)
+            }
+        }
+        .frame(maxWidth: .infinity).frame(minHeight: 62)
+        .padding(.horizontal, 4)
+    }
+
+    // MARK: - 4 · THE MAP — DELETED FROM THIS SURFACE (-57)
+    //
+    // `mapCard`, `routePath` and `destinationPin` are GONE, not commented out. The card drew a fake
+    // map — a gradient field with fixture geometry — on top of the real one that was already running.
+    // My own note at the top of this file said "PANELS ONLY. The world is already on screen,
+    // underneath," and the card contradicted it in the same breath. I diagnosed this in
+    // "Arrival - one map, four directions" at 08:52 on 2026-08-15 — "the card goes" — and then cut -56
+    // carrying it anyway. That is the defect behind the screenshot.
+    //
+    // WHAT SURVIVES: the provenance line, promoted out of the card to its own row, because a route
+    // claim must always name who routed it (§11). `OwnshipArrow` is untouched — it lives in
+    // Components.swift and belongs to the world layer, which is where the arrow, the route line and
+    // the destination pin all already exist. There was never a need to draw them a second time here.
+    //
+    // NOT DONE HERE: which of the four directions the surface takes (1a HUD overlay · 1b split edges
+    // 1c scattered pills · 1d side rail) is JAMES'S PICK and is not made in this cut. This cut removes
+    // the second map and panels the numbers; it does not choose the composition.
+
+    // -47/F3 HOLDS: "truck route checked" is a CAPABILITY CLAIM and may render only when the truck check
+    // is actually on for this run. Off, the line says what it honestly did instead of implying a check.
+    private var provenance: some View {
+        HStack(spacing: 6) {
+            Circle().fill(DS.Color.unknown).frame(width: 5, height: 5)
+            Text(app.isTruck && app.truckCheckOn
+                 ? "Truck route checked by JRI · HERE"
+                 : "Route by JRI · HERE")
+                .font(DS.sans(11.5, .semibold)).foregroundColor(DS.Color.unknown)
+                .lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, 11).padding(.vertical, 7)
+        .background(Capsule().fill(Color.black.opacity(0.45)))
+        // -57 · promoted out of the deleted card. The route claim keeps its source line (§11); the
+        // top margin the card used to supply is now its own.
+        .padding(.top, 14)
+        .padding(10)
+    }
+
+    // MARK: - 5 · THE HOURS BAR — BREAK 5 resolved (the one that matters)
+
+    // OPEN/CLOSED and the hours are a PROVIDER fact — fetched from Google Places, never set, confirmed
+    // or lived by the driver — so they render `provider`, NEVER `truth` green. Painting a bought fact
+    // green tells the driver he confirmed something he never touched, while the row admits its own
+    // source one line to the right. The colour now agrees with the provenance. "Purple is Pay."
+    //
+    // The expander and Call are AFFORDANCES WITH NOTHING BEHIND THEM YET, so per Amendment 1 they take
+    // the INACTIVE treatment (`unknown`), not the active one. That is the honest render and it avoids
+    // the wf1a defect — a control that looks live and does nothing. They flip to `data` on wire.
+    // WIRE: hours + phone ← Google Places for this stop [CDState.placeDetails]; fixtures stand in.
+    private var hoursBar: some View {
+        VStack(spacing: 8) {
+            HStack(alignment: .center, spacing: 10) {
+                Image(systemName: "clock").font(.system(size: 17, weight: .semibold))
+                    .foregroundColor(DS.Color.unknown).frame(width: 26, height: 26)
+                HStack(alignment: .firstTextBaseline, spacing: 7) {
+                    Text("OPEN").font(DS.sans(15, .black)).tracking(0.3)
+                        .foregroundColor(HoursTone.provider.color)
+                    Text("·").font(DS.sans(13, .bold)).foregroundColor(DS.Color.label)
+                    Text("Sunday").font(DS.sans(15, .semibold)).foregroundColor(DS.Color.label)
+                }
+                Spacer(minLength: 0)
+                HStack(spacing: 5) {
+                    Text("Hours & phone from Google Places")
+                        .font(DS.sans(10.5, .medium)).foregroundColor(DS.Color.label)
+                        .lineLimit(2).minimumScaleFactor(0.75)
+                        .multilineTextAlignment(.trailing)
+                    Image(systemName: "info.circle").font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(DS.Color.unknown)
+                }
+                .frame(maxWidth: 150, alignment: .trailing)
+            }
+            Rectangle().fill(DS.Color.hairOverlay).frame(height: 1)
+            HStack(spacing: 12) {
+                HStack(spacing: 7) {
+                    Text("10:00 AM – 09:00 PM").font(DS.sans(17, .heavy))
+                        .foregroundColor(HoursTone.provider.color)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold))
+                        .foregroundColor(DS.Color.unknown)
+                }
+                .frame(minHeight: 60, alignment: .leading)
+                Spacer(minLength: 0)
+                Rectangle().fill(DS.Color.hairOverlay).frame(width: 1, height: 30)
+                // BREAK 4: "Call" and its handset take NO role colour. Affordance is shape, position and
+                // a 60pt target — never hue. Inactive until wired, so `unknown`.
+                HStack(spacing: 8) {
+                    Image(systemName: "phone.fill").font(.system(size: 16, weight: .semibold))
+                    Text("Call").font(DS.sans(16.5, .heavy))
+                }
+                .foregroundColor(DS.Color.unknown)
+                .frame(minWidth: 92, minHeight: 60)
+            }
+        }
+        .padding(.horizontal, 14).padding(.top, 11).padding(.bottom, 2)
+        .glass(DS.Radius.card)
+        .padding(.top, 10)
+    }
+}
+
+// MARK: - Cockpit (landscape full-bleed map)
+//
+// NOT IN SCOPE of the drive-screen batch (that batch is the portrait screen). Left as-is deliberately,
+// and flagged: the Arrived button here is the same duplicate f1c8 removes in portrait. When James rules
+// on landscape, the orb pattern comes with it.
+
+struct CockpitScreen: View {
+    @EnvironmentObject private var app: AppModel
+    var body: some View {
+        ZStack {
+            SchematicMap()
+            OwnshipPuck().frame(maxWidth: .infinity, maxHeight: .infinity)
+            VStack {
+                HStack(alignment: .top) {
+                    // next maneuver
+                    HStack(spacing: 12) {
+                        Image(systemName: "arrow.turn.up.right").font(.system(size: 26, weight: .bold)).foregroundColor(DS.Color.data)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("0.4 mi").font(DS.mono(15, .bold)).foregroundColor(DS.Color.data)
+                            Text("Turn right onto Alameda Blvd").font(DS.sans(15, .heavy)).foregroundColor(DS.Color.data).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                    }.padding(14).frame(maxWidth: 420).glass(DS.Radius.panel)
+                    Spacer()
+                }
+                Spacer()
+                HStack {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(app.finishAnchor.label).font(DS.mono(8, .heavy)).tracking(1).foregroundColor(DS.Color.label)
+                            Text(app.finishAnchor.timeLong ?? "—:—").font(DS.mono(16, .bold)).foregroundColor(DS.Color.data)
+                        }
+                    }.padding(.horizontal, 14).padding(.vertical, 10).glass(DS.Radius.panel)
+                    Spacer()
+                    JRButton("Arrived", icon: "checkmark", kind: .primary, state: .ready, size: .large, fullWidth: false) { app.confirmArrival(app.currentStop?.id ?? UUID()) }
+                        .frame(width: 200)
+                }
+            }.padding(20)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity).cdNight(app.nightWatch)
+    }
+}

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<![CDATA[
+<helmet>
+<style>
+  body { margin:0; background:#08090b; }
+  * { box-sizing:border-box; font-family:-apple-system,'SF Pro Display',Helvetica,Arial,sans-serif; }
+  @keyframes lgspin { to { transform: rotate(360deg); } }
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:#08090b; padding:40px; color:#fff">
+  <div style="max-width:940px; margin:0 auto 32px">
+    <div style="font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:8px">Action System — Native Liquid Glass, Color Law v3</div>
+    <div style="font-size:22px; font-weight:600; margin-bottom:8px">Every gallery state, rebuilt as real glass</div>
+    <div style="font-size:13px; line-height:1.5; color:rgba(255,255,255,0.55); max-width:720px">One shared glass layer per control — multi-part controls are one continuous shape with a hairline divider, not gapped chips, matching how GlassEffectContainer merges nearby elements. Floating over map, floating over matte tile geometry underneath. Default forward actions are the cream `data` capsule with dark ink text, matching the shipped button — green is reserved for `.ready` (a driver-set/confirmed go), amber for a face carrying a blocker, and purple stays permanently locked to paid actions (none appear in this set). Pixels and states only — no behavior.</div>
+  </div>
+
+  <div style="max-width:940px; margin:0 auto">
+    <sc-for list="{{ items }}" as="t" hint-placeholder-count="10">
+      <div style="display:flex; align-items:center; gap:20px; padding:14px 0; border-bottom:1px solid rgba(255,255,255,0.06)">
+        <div style="width:26px; flex-shrink:0; font-size:11px; color:rgba(255,255,255,0.3); font-variant-numeric:tabular-nums">{{ t.n }}</div>
+        <div style="width:280px; flex-shrink:0; font-size:12px; line-height:1.4; color:rgba(255,255,255,0.6)">{{ t.desc }}</div>
+
+        <div style="width:400px; height:108px; flex-shrink:0; border-radius:26px; overflow:hidden; position:relative; background:repeating-linear-gradient(90deg,#050506 0 1px,#0d0e10 1px 26px),repeating-linear-gradient(0deg,#050506 0 1px,#0d0e10 1px 26px)">
+          <div style="position:absolute; inset:8px; border-radius:18px; background:radial-gradient(circle at 25% 30%, #253424, transparent 55%), radial-gradient(circle at 75% 70%, #1c2b30, transparent 55%), #14181a"></div>
+
+          <sc-if value="{{ t.isSingle }}">
+            <div style="position:absolute; left:16px; right:16px; bottom:16px; height:60px; border-radius:30px; backdrop-filter:blur(22px) saturate(180%); background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.28); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 20px rgba(0,0,0,0.45); overflow:hidden; opacity:{{ t.railOpacity }}; transform:{{ t.transform }}">
+              <div style="position:absolute; inset:0; background:{{ t.tint }}"></div>
+              <div style="position:relative; height:100%; display:flex; align-items:center; padding:0 6px 0 20px">
+                <div style="flex:1; text-align:right; padding-right:12px">
+                  <div style="font-size:14px; font-weight:700; color:{{ t.text }}; text-shadow:0 1px 3px rgba(0,0,0,0.3)">{{ t.title }}</div>
+                  <sc-if value="{{ t.hasSubtitle }}"><div style="font-size:10px; color:{{ t.text }}; opacity:0.75">{{ t.subtitle }}</div></sc-if>
+                </div>
+                <sc-if value="{{ t.spinner }}">
+                  <div style="width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,0.14); display:flex; align-items:center; justify-content:center; flex-shrink:0">
+                    <div style="width:16px; height:16px; border-radius:50%; border:2px solid rgba(255,255,255,0.25); border-top-color:{{ t.icon }}; animation:lgspin 0.8s linear infinite"></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ t.showArrow }}">
+                  <div style="width:34px; height:42px; display:flex; align-items:center; justify-content:center; flex-shrink:0">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="{{ t.icon }}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ t.isSplit2 }}">
+            <div style="position:absolute; left:16px; right:16px; bottom:16px; height:60px; border-radius:30px; backdrop-filter:blur(22px) saturate(180%); background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.28); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 20px rgba(0,0,0,0.45); overflow:hidden; display:flex">
+              <div style="width:70px; height:100%; display:flex; align-items:center; justify-content:center; font-size:19px; color:rgba(255,255,255,0.85); border-right:1px solid rgba(255,255,255,0.16); flex-shrink:0">{{ t.leftGlyph }}</div>
+              <div style="position:relative; flex:1; display:flex; align-items:center; padding:0 6px 0 16px">
+                <div style="position:absolute; inset:0; background:{{ t.tint }}"></div>
+                <div style="position:relative; flex:1; text-align:right; padding-right:10px">
+                  <div style="font-size:13px; font-weight:700; color:{{ t.text }}; text-shadow:0 1px 3px rgba(0,0,0,0.3)">{{ t.title }}</div>
+                  <sc-if value="{{ t.hasSubtitle }}"><div style="font-size:9.5px; color:{{ t.text }}; opacity:0.75">{{ t.subtitle }}</div></sc-if>
+                </div>
+                <sc-if value="{{ t.spinner }}">
+                  <div style="position:relative; width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,0.14); display:flex; align-items:center; justify-content:center; flex-shrink:0">
+                    <div style="width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,255,255,0.25); border-top-color:{{ t.icon }}; animation:lgspin 0.8s linear infinite"></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ t.showArrow }}">
+                  <div style="position:relative; width:30px; height:38px; display:flex; align-items:center; justify-content:center; flex-shrink:0">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="{{ t.icon }}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ t.isSplit3 }}">
+            <div style="position:absolute; left:16px; right:16px; bottom:16px; height:60px; border-radius:28px; backdrop-filter:blur(22px) saturate(180%); background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.28); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 20px rgba(0,0,0,0.45); overflow:hidden; display:flex">
+              <div style="width:56px; height:100%; display:flex; align-items:center; justify-content:center; font-size:16px; color:rgba(255,255,255,0.85); border-right:1px solid rgba(255,255,255,0.16); flex-shrink:0">{{ t.leftGlyph }}</div>
+              <div style="width:56px; height:100%; display:flex; align-items:center; justify-content:center; font-size:16px; color:{{ t.midColor }}; border-right:1px solid rgba(255,255,255,0.16); flex-shrink:0; position:relative">
+                <div style="position:absolute; inset:0; background:{{ t.midTint }}"></div>
+                <div style="position:relative">{{ t.midGlyph }}</div>
+              </div>
+              <div style="position:relative; flex:1; display:flex; align-items:center; padding:0 4px 0 12px; min-width:0">
+                <div style="position:absolute; inset:0; background:{{ t.tint }}"></div>
+                <div style="position:relative; flex:1; text-align:right; padding-right:8px; min-width:0; overflow:hidden">
+                  <div style="font-size:12px; font-weight:700; color:{{ t.text }}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 3px rgba(0,0,0,0.3)">{{ t.title }}</div>
+                </div>
+                <sc-if value="{{ t.spinner }}">
+                  <div style="position:relative; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.14); display:flex; align-items:center; justify-content:center; flex-shrink:0">
+                    <div style="width:13px; height:13px; border-radius:50%; border:2px solid rgba(255,255,255,0.25); border-top-color:{{ t.icon }}; animation:lgspin 0.8s linear infinite"></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ t.showArrow }}">
+                  <div style="position:relative; width:26px; height:34px; display:flex; align-items:center; justify-content:center; flex-shrink:0">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="{{ t.icon }}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ t.isConfirm }}">
+            <div style="position:absolute; left:16px; right:16px; bottom:16px; height:60px; border-radius:30px; backdrop-filter:blur(22px) saturate(180%); background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.28); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 20px rgba(0,0,0,0.45); overflow:hidden; display:flex">
+              <div style="flex:1; height:100%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; color:rgba(255,255,255,0.85); border-right:1px solid rgba(255,255,255,0.16)">{{ t.secondaryLabel }}</div>
+              <div style="position:relative; flex:1.15; height:100%; display:flex; align-items:center; justify-content:center">
+                <div style="position:absolute; inset:0; background:{{ t.primaryTint }}"></div>
+                <div style="position:relative; font-size:13px; font-weight:700; color:{{ t.primaryText }}">{{ t.primaryLabel }}</div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ t.isHold }}">
+            <div style="position:absolute; left:16px; right:16px; bottom:16px; height:60px; border-radius:30px; backdrop-filter:blur(22px) saturate(180%); background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.28); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 20px rgba(0,0,0,0.45); overflow:hidden; display:flex; align-items:center; justify-content:center">
+              <div style="position:absolute; left:0; top:0; bottom:0; width:{{ t.progress }}%; background:{{ t.holdTint }}; transition:width 0.2s"></div>
+              <div style="position:relative; font-size:13px; font-weight:700; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.3)">{{ t.title }}</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ t.isOrb }}">
+            <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:14px">
+              <div style="width:58px; height:58px; border-radius:50%; backdrop-filter:blur(18px) saturate(180%); background:{{ t.orbBg }}; border:1.5px solid {{ t.orbBorder }}; opacity:{{ t.orbOpacity }}; box-shadow:inset 0 1px 0 rgba(255,255,255,0.3), 0 6px 16px rgba(0,0,0,0.4); flex-shrink:0"></div>
+              <sc-if value="{{ t.orbLabel }}"><div style="font-size:11px; font-weight:700; color:#fff; background:rgba(255,255,255,0.14); backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,0.3); padding:9px 16px; border-radius:20px">{{ t.orbLabel }}</div></sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ t.isCollision }}">
+            <div style="position:absolute; left:16px; right:16px; bottom:20px; height:52px; border:1.5px dashed rgba(255,255,255,0.4); border-radius:26px; display:flex; align-items:center; justify-content:space-between; padding:0 14px">
+              <div style="width:32px; height:32px; border-radius:50%; backdrop-filter:blur(14px); background:rgba(255,255,255,0.25); flex-shrink:0"></div>
+              <div style="font-size:10px; color:rgba(255,255,255,0.55)">⚠ two commit surfaces</div>
+              <div style="padding:9px 14px; border-radius:18px; backdrop-filter:blur(14px); background:rgba(52,199,89,0.4); border:1px solid rgba(120,220,150,0.5); font-size:11px; font-weight:700; color:#fff">Arrived</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ t.isTakeover }}">
+            <div style="position:absolute; left:16px; right:16px; bottom:22px; display:flex; align-items:center; justify-content:space-between">
+              <div style="width:46px; height:46px; border-radius:16px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); opacity:0.3; display:flex; align-items:center; justify-content:center; font-size:15px; color:rgba(255,255,255,0.6)">◎</div>
+              <div style="display:flex; align-items:center; gap:10px">
+                <div style="font-size:11px; font-weight:700; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.4); backdrop-filter:blur(16px); background:rgba(52,199,89,0.4); border:1px solid rgba(120,220,150,0.5); padding:10px 14px; border-radius:20px">I'M HERE</div>
+                <div style="width:46px; height:46px; border-radius:50%; backdrop-filter:blur(16px); background:rgba(255,255,255,0.2); border:1.5px solid rgba(255,255,255,0.4)"></div>
+              </div>
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="max-width:940px; margin:56px auto 0; padding-top:40px; border-top:1px solid rgba(255,255,255,0.08)">
+    <div style="font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:8px">Drive Screen — Map-First, Turn-by-Turn</div>
+    <div style="font-size:22px; font-weight:600; margin-bottom:8px">Panels off, map underneath, path ahead on top</div>
+    <div style="font-size:13px; line-height:1.5; color:rgba(255,255,255,0.55); max-width:720px; margin-bottom:32px">Destination hero, address line, three-stat row, provenance line, and hours bar are planning-grade — pulled off the moving-truck surface. In their place: one floating next-maneuver readout over the map, and the same shared bottom action component from the set above, unchanged, not a local copy.</div>
+
+    <div style="display:flex; gap:48px; justify-content:center; flex-wrap:wrap">
+      <div>
+        <div style="font-size:12px; font-weight:600; text-align:center; margin-bottom:10px; color:rgba(255,255,255,0.5)">Before</div>
+        <div style="width:320px; height:660px; border-radius:44px; background:#000; padding:10px; box-shadow:0 30px 60px rgba(0,0,0,0.5)">
+          <div style="width:100%; height:100%; border-radius:36px; overflow:hidden; position:relative; background:#14181a">
+            <div style="position:absolute; inset:0; background:radial-gradient(circle at 30% 75%, #253424, transparent 55%), radial-gradient(circle at 75% 90%, #1c2b30, transparent 55%), repeating-linear-gradient(90deg,#0d0f11 0 1px,#14181a 1px 30px),repeating-linear-gradient(0deg,#0d0f11 0 1px,#14181a 1px 30px)"></div>
+            <div style="position:relative; padding:20px 16px; color:#fff">
+              <div style="font-size:17px; font-weight:800; margin-bottom:4px">Sysco Foods — Dock 4</div>
+              <div style="font-size:11px; color:rgba(255,255,255,0.55); margin-bottom:14px">4200 Industrial Way, Fremont, CA</div>
+              <div style="display:flex; background:#151517; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:12px 0; margin-bottom:10px">
+                <div style="flex:1; text-align:center; border-right:1px solid rgba(255,255,255,0.08)"><div style="font-size:9px; color:rgba(255,255,255,0.45); letter-spacing:0.05em">ARRIVE</div><div style="font-size:14px; font-weight:700; margin-top:3px">2:10 PM</div></div>
+                <div style="flex:1; text-align:center; border-right:1px solid rgba(255,255,255,0.08)"><div style="font-size:9px; color:rgba(255,255,255,0.45); letter-spacing:0.05em">REMAIN</div><div style="font-size:14px; font-weight:700; margin-top:3px">38 min</div></div>
+                <div style="flex:1; text-align:center"><div style="font-size:9px; color:rgba(255,255,255,0.45); letter-spacing:0.05em">DONE HERE</div><div style="font-size:14px; font-weight:700; margin-top:3px">2:35 PM</div></div>
+              </div>
+              <div style="font-size:10px; color:rgba(255,255,255,0.4); margin-bottom:10px">Address confirmed from last visit, Mar 3</div>
+              <div style="background:#151517; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:10px 14px; font-size:11px; color:rgba(255,255,255,0.6); margin-bottom:10px">Open 6:00 AM – 6:00 PM · closes in 3h 25m</div>
+            </div>
+            <div style="position:absolute; left:16px; right:16px; bottom:16px; height:60px; border-radius:30px; backdrop-filter:blur(22px) saturate(180%); background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.28); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 20px rgba(0,0,0,0.45); display:flex">
+              <div style="width:70px; height:100%; display:flex; align-items:center; justify-content:center; font-size:19px; color:rgba(255,255,255,0.85); border-right:1px solid rgba(255,255,255,0.16)">◎</div>
+              <div style="position:relative; flex:1; display:flex; align-items:center; padding:0 20px 0 16px">
+                <div style="position:absolute; inset:0; background:rgba(52,199,89,0.4)"></div>
+                <div style="position:relative; flex:1; text-align:right; font-size:13px; font-weight:700; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.3)">I'm Here</div>
+              </div>
+            </div>
+            <div style="position:absolute; top:10px; left:16px; right:16px; font-size:9px; color:rgba(255,255,255,0.3); text-align:center">map barely visible behind five stacked panels</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12px; font-weight:600; text-align:center; margin-bottom:10px; color:rgba(255,255,255,0.5)">After</div>
+        <div style="width:320px; height:660px; border-radius:44px; background:#000; padding:10px; box-shadow:0 30px 60px rgba(0,0,0,0.5)">
+          <div style="width:100%; height:100%; border-radius:36px; overflow:hidden; position:relative; background:#14181a">
+            <div style="position:absolute; inset:0; background:radial-gradient(circle at 35% 40%, #2a3d2a, transparent 60%), radial-gradient(circle at 70% 75%, #203038, transparent 55%), repeating-linear-gradient(90deg,#0d0f11 0 1px,#14181a 1px 30px),repeating-linear-gradient(0deg,#0d0f11 0 1px,#14181a 1px 30px)"></div>
+            <div style="position:absolute; left:60px; top:0; bottom:0; width:3px; background:linear-gradient(180deg, rgba(120,220,150,0.9), rgba(120,220,150,0.15)); transform:rotate(8deg); transform-origin:bottom"></div>
+
+            <div style="position:absolute; left:16px; right:16px; top:16px; border-radius:26px; backdrop-filter:blur(22px) saturate(180%); background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.28); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 20px rgba(0,0,0,0.45); display:flex; align-items:center; padding:14px 18px; gap:14px">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" style="flex-shrink:0"><path d="M12 20V6M12 6L6 12M12 6L18 12" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div>
+                <div style="font-size:19px; font-weight:800; color:#fff">0.4 mi</div>
+                <div style="font-size:12px; color:rgba(255,255,255,0.65)">then left on Industrial Way</div>
+              </div>
+            </div>
+
+            <div style="position:absolute; left:16px; right:16px; bottom:74px; text-align:center; font-size:10.5px; color:rgba(255,255,255,0.5); text-shadow:0 1px 4px rgba(0,0,0,0.6)">Done by 2:35 PM</div>
+
+            <div style="position:absolute; left:16px; right:16px; bottom:16px; height:60px; border-radius:30px; backdrop-filter:blur(22px) saturate(180%); background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.28); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 20px rgba(0,0,0,0.45); display:flex">
+              <div style="width:70px; height:100%; display:flex; align-items:center; justify-content:center; font-size:19px; color:rgba(255,255,255,0.85); border-right:1px solid rgba(255,255,255,0.16)">◎</div>
+              <div style="position:relative; flex:1; display:flex; align-items:center; padding:0 20px 0 16px">
+                <div style="position:absolute; inset:0; background:rgba(52,199,89,0.4)"></div>
+                <div style="position:relative; flex:1; text-align:right; font-size:13px; font-weight:700; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.3)">I'm Here</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:10.5px; color:rgba(255,255,255,0.5); margin-top:8px; max-width:320px">Turn-by-turn promoted to the top, floating over the map. Destination context reduced to one line. Bottom action bar is the identical split2 component from the set above — same glass, same footprint, same tint law.</div>
+      </div>
+    </div>
+  </div>
+</div>
+]]>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    var n = 0;
+    // Color Law v2 tokens (night), matching JRButton/DesignSystem exactly — no invented hues here.
+    var DATA = '#F2F1EC';           // solid/default fill — the everyday cream capsule
+    var DATA_PRESSED = '#DAD8D0';
+    var TRUTH = '#5DD68A';          // ready — a go action the driver set/confirmed
+    var TRUTH_PRESSED = '#48BE74';
+    var ATTENTION = '#FFB000';      // blocked — carrying a blocker, never green
+    var CRIT_FILL = 'rgba(255,68,54,0.16)';   // destructive — translucent, not a solid red slab
+    var CRIT_TEXT = '#FF4436';
+    var NEUTRAL = '#191E24';        // working — calm neutral, display-only
+    var INK = '#0B0D10';            // text on light/green/amber fills
+    var CREAM = '#F2F1EC';          // text on the dark neutral (loading) fill
+
+    function styleFor(state, tone) {
+      tone = tone || 'advance';
+      if (state === 'disabled') return { tint: ATTENTION, text: INK, icon: INK, railOpacity:1, spinner:false, transform:'none' };
+      if (state === 'loading') return { tint: NEUTRAL, text: CREAM, icon: CREAM, railOpacity:1, spinner:true, transform:'none' };
+      var tint = tone === 'destructive' ? CRIT_FILL : (tone === 'neutral' ? NEUTRAL : (tone === 'ready' ? TRUTH : DATA));
+      var text = tone === 'destructive' ? CRIT_TEXT : (tone === 'neutral' ? CREAM : INK);
+      if (state === 'pressed') tint = tone === 'destructive' ? CRIT_FILL : (tone === 'ready' ? TRUTH_PRESSED : DATA_PRESSED);
+      return { tint:tint, text:text, icon:text, railOpacity:1, spinner:false, transform: state==='pressed' ? 'scale(0.97)' : 'none' };
+    }
+    function mkSingle(desc, title, subtitle, state, tone) {
+      n++;
+      var s = styleFor(state, tone);
+      return { kind:'single', isSingle:true, n:n, desc:desc, title:title, subtitle: subtitle || '', hasSubtitle: !!subtitle,
+        tint:s.tint, text:s.text, icon:s.icon, railOpacity:s.railOpacity, spinner:s.spinner, transform:s.transform, showArrow: !s.spinner };
+    }
+    // tone arg above defaults to 'advance' —> DATA cream. Pass 'ready' only for faces the real app
+    // actually marks .ready (a driver-set/confirmed go), so this gallery does not repaint every button
+    // green the way the old mock did.
+    function mkSplit2(desc, leftGlyph, title, subtitle, state, tone) {
+      n++;
+      var s = styleFor(state, tone);
+      return { kind:'split2', isSplit2:true, n:n, desc:desc, leftGlyph:leftGlyph, title:title, subtitle: subtitle || '', hasSubtitle: !!subtitle,
+        tint:s.tint, text:s.text, icon:s.icon, spinner:s.spinner, showArrow: !s.spinner };
+    }
+    function mkSplit3(desc, leftGlyph, midGlyph, midActive, title, state, tone) {
+      n++;
+      var s = styleFor(state, tone);
+      return { kind:'split3', isSplit3:true, n:n, desc:desc, leftGlyph:leftGlyph, midGlyph:midGlyph,
+        midTint: midActive ? TRUTH : 'transparent', midColor: midActive ? INK : 'rgba(255,255,255,0.6)',
+        title:title, tint:s.tint, text:s.text, icon:s.icon, spinner:s.spinner, showArrow: !s.spinner };
+    }
+    function mkConfirm(desc, secondaryLabel, primaryLabel, destructive) {
+      n++;
+      return { kind:'confirm', isConfirm:true, n:n, desc:desc, secondaryLabel:secondaryLabel, primaryLabel:primaryLabel,
+        primaryTint: destructive ? CRIT_FILL : TRUTH, primaryText: destructive ? CRIT_TEXT : INK };
+    }
+    function mkHold(desc, title, progress, cancelled) {
+      n++;
+      return { kind:'hold', isHold:true, n:n, desc:desc, title:title, progress:progress, holdTint: cancelled ? 'rgba(255,255,255,0.18)' : TRUTH };
+    }
+    function mkOrb(desc, orbState) {
+      n++;
+      var bg = 'rgba(255,255,255,0.14)', border = 'rgba(255,255,255,0.3)', opacity = 1, label = '';
+      if (orbState === 'idle') { bg = 'rgba(255,255,255,0.1)'; border = 'rgba(255,255,255,0.2)'; }
+      if (orbState === 'listening') { bg = 'rgba(255,255,255,0.22)'; border = 'rgba(255,255,255,0.45)'; }
+      if (orbState === 'speaking') { bg = 'rgba(255,255,255,0.3)'; border = 'rgba(255,255,255,0.6)'; }
+      if (orbState === 'offering') { bg = TRUTH; border = 'rgba(120,220,150,0.6)'; label = 'TAP TO CONTINUE'; }
+      if (orbState === 'unavailable') { bg = 'rgba(255,255,255,0.05)'; border = 'rgba(255,255,255,0.12)'; opacity = 0.5; }
+      return { kind:'orb', isOrb:true, n:n, desc:desc, orbBg:bg, orbBorder:border, orbOpacity:opacity, orbLabel:label };
+    }
+    function mkCollision(desc) { n++; return { kind:'collision', isCollision:true, n:n, desc:desc }; }
+    function mkTakeover(desc) { n++; return { kind:'takeover', isTakeover:true, n:n, desc:desc }; }
+
+    var items = [
+      mkSingle('See my real numbers — single primary, title + forward affordance.', 'See My Real Numbers', '', 'default'),
+      mkSingle('Tap both (0/2) — blocked/gated primary.', 'Tap Both', '0 of 2 answered', 'disabled'),
+      mkSingle('Tap both (1/2) — same geometry, partially satisfied gate.', 'Tap Both', '1 of 2 answered', 'disabled'),
+      mkSingle('Got it — completed disclaimer action.', 'Got It', '', 'default'),
+      mkSingle('Answer all three (0/3) — blocked permission gate.', 'Answer All Three', '0 of 3 answered', 'disabled'),
+      mkSingle('Answer all three (1/3) — partial gate.', 'Answer All Three', '1 of 3 answered', 'disabled'),
+      mkSingle('Answer all three (2/3) — nearly complete gate.', 'Answer All Three', '2 of 3 answered', 'disabled'),
+      mkSingle('Continue — enabled permission completion state.', 'Continue', '', 'default'),
+      mkSingle('Save vehicle — enabled single primary.', 'Save Vehicle', '', 'default', 'ready'),
+      mkSingle('Add a stop — title + subtitle.', 'Add a Stop', 'Quick-picks, your places, or the web', 'default'),
+      mkSingle('Done adding stops / Nothing added yet — same button, no-stop variant.', 'Done Adding Stops', 'Nothing added yet', 'default'),
+      mkSingle('Done adding stops / 1 stop on the route — same geometry, singular datum.', 'Done Adding Stops', '1 stop on the route', 'default'),
+      mkSingle('Done adding stops / N stops on the route — plural/live-datum variant.', 'Done Adding Stops', '6 stops on the route', 'default'),
+      mkSingle('Plan route / All systems go — ordinary ready-to-plan state.', 'Plan Route', 'All systems go', 'default', 'ready'),
+      mkSingle('Waiting for GPS / We can\u2019t see where you are yet — blocked system state.', 'Waiting for GPS', 'We can\u2019t see where you are yet', 'disabled'),
+      mkSingle('Truck check required / This vehicle needs it before we can plan — blocked requirement state.', 'Truck Check Required', 'Needed before we can plan', 'disabled'),
+      mkSingle('Working out your route — loading/spinner state, completely inert.', 'Working Out Your Route', '', 'loading'),
+      mkSplit2('Back + Start drive / Done by [time] — canonical roughly 30/70 split.', '\u2039', 'Start Drive', 'Done by 3:40 PM', 'default'),
+      mkSplit2('Back + Start drive / Home by [time] — legacy source variant, shown for completeness.', '\u2039', 'Start Drive', 'Done by 3:40 PM', 'default'),
+      mkSplit3('Clear-all + U-turn unset + Plan route — three-part configuration inside the same permanent footprint.', '\u27f2', '\u21a9', false, 'Plan Route', 'default'),
+      mkSplit3('Clear-all + U-turn set + Plan route — same three-part structure, changed U-turn state.', '\u27f2', '\u21a9', true, 'Plan Route', 'default'),
+      mkSplit3('Clear-all + U-turn + Waiting for GPS — three-part layout with blocked primary.', '\u27f2', '\u21a9', false, 'Waiting for GPS', 'disabled'),
+      mkSplit3('Clear-all + U-turn + Truck check required — three-part layout with blocked primary.', '\u27f2', '\u21a9', false, 'Truck Check Required', 'disabled'),
+      mkSplit3('Clear-all + U-turn + Working out your route — three-part layout with loading primary.', '\u27f2', '\u21a9', false, 'Working Out\u2026', 'loading'),
+      mkSingle('Garage: Done — single exit action.', 'Done', '', 'default'),
+      mkSingle('Saved Routes: Done — same canonical component in another context.', 'Done', '', 'default'),
+      mkSingle('Saved Places: Done — same component again.', 'Done', '', 'default'),
+      mkSingle('Pay: Done — same component, no new visual invention (purple stays reserved for the purchase action itself, not this exit).', 'Done', '', 'default'),
+      mkSingle('Color Sampler: Done — dev-only specimen, marked as such.', 'Done', 'dev tool', 'default'),
+      mkSingle('Tune sheet: Done — sheet-footer use of the canonical component.', 'Done', '', 'default'),
+      mkSingle('Run Complete: Keep this route — primary retention decision.', 'Keep This Route', '', 'default'),
+      mkConfirm('Run Complete: Don\u2019t keep it + Keep this route — two-decision condition as a split composition within the fixed footprint.', 'Don\u2019t Keep It', 'Keep This Route', false),
+      mkSingle('Store: Done — sheet exit.', 'Done', '', 'default'),
+      mkSingle('Add Stops: Close — plain enabled exit state.', 'Close', '', 'default'),
+      mkSingle('Customize Stop: Done — sheet completion.', 'Done', '', 'default'),
+      mkSingle('Dwell: Done, disabled — zero-duration state. Same word, visibly unavailable.', 'Done', '', 'disabled'),
+      mkSingle('Dwell: Done, enabled — valid-duration state. Geometry must not jump merely because validity changed.', 'Done', '', 'default'),
+      mkSingle('Fuel Finder: Done — sheet exit.', 'Done', '', 'default'),
+      mkSingle('Vehicle sheet: Done — sheet exit.', 'Done', '', 'default'),
+      mkSingle('Backup: Save a copy — single affirmative action with supporting symbol.', 'Save a Copy', '', 'default'),
+      mkSingle('Calendar: Sync today — single action with supporting symbol.', 'Sync Today', '', 'default'),
+      mkSingle('Shortcut: Pick a place first — disabled prerequisite state.', 'Pick a Place First', '', 'disabled'),
+      mkSingle('Shortcut: Save shortcut — enabled version occupying identical space.', 'Save Shortcut', '', 'default'),
+      mkSingle('Block Time browse: Done — ordinary sheet completion.', 'Done', '', 'default'),
+      mkSingle('Block Time edit/add: Save block — same physical component, different job.', 'Save Block', '', 'default'),
+      mkSingle('Target modal: Done — compact-modal context using the same action language.', 'Done', 'modal', 'default'),
+      mkSingle('Fuel-price modal: Done — same compact-modal treatment.', 'Done', 'modal', 'default'),
+      mkSingle('Map attribution: Done — another local/modal use, included so Done must not mutate into five designs.', 'Done', 'modal', 'default'),
+      mkConfirm('Keep it + Remove — confirmation pair, destructive decision.', 'Keep It', 'Remove', true),
+      mkConfirm('Keep it + Delete — confirmation pair, same family with different destructive label.', 'Keep It', 'Delete', true),
+      mkConfirm('Keep it + Remove block — confirmation pair.', 'Keep It', 'Remove Block', true),
+      mkConfirm('Keep it + Yes — current remove-stop confirmation.', 'Keep It', 'Yes', true),
+      mkConfirm('Not yet + I\u2019m here — arrival confirmation, non-destructive two-choice state.', 'Not Yet', 'I\u2019m Here', false),
+      mkConfirm('Keep my stops + Clear all stops — current clear-all confirmation.', 'Keep My Stops', 'Clear All Stops', true),
+      mkSplit2('Drive: Route + I\u2019m here — two-part driving configuration inside the fixed action region.', '\u25ce', 'I\u2019m Here', '', 'default'),
+      mkTakeover('Drive: Route + arrival-offer takeover — commit action disappears, companion/orb carries I\u2019M HERE. Genuine change in where commitment lives.'),
+      mkSplit2('Drive: Route + Finish stop — HOLD — hold-to-confirm configuration.', '\u25ce', 'Hold to Finish', '', 'default'),
+      mkHold('Finish stop: hold at 0% — untouched state.', 'Hold to Finish', 0, false),
+      mkHold('Finish stop: hold in progress — progressive commitment feedback.', 'Hold to Finish', 55, false),
+      mkHold('Finish stop: hold cancelled/released early — returns safely without completion.', 'Released Early', 20, true),
+      mkHold('Finish stop: hold completed — committed state immediately before advancing.', 'Finish Stop', 100, false),
+      mkOrb('Companion idle — shown to prove it coexists with the permanent action region.', 'idle'),
+      mkOrb('Companion listening — same footprint relationship.', 'listening'),
+      mkOrb('Companion speaking — same.', 'speaking'),
+      mkOrb('Companion offering — the orb itself becomes actionable.', 'offering'),
+      mkOrb('Companion unavailable / ear-down — failure/unavailable presentation.', 'unavailable'),
+      mkCollision('Landscape drive collision — companion region and a local Arrived action currently coexist. Shown as a current collision, not a desired design.'),
+      mkSingle('Generic specimen: single primary with title only — subtitle row preserved so the control does not resize.', 'Title Only', '', 'default'),
+      mkSingle('Generic specimen: title + useful live datum — preferred button anatomy.', 'Title', 'Useful live datum', 'default'),
+      mkSingle('Generic specimen: enabled / pressed — physical interaction response.', 'Title', '', 'pressed'),
+      mkSingle('Generic specimen: disabled — same footprint, reduced availability.', 'Title', '', 'disabled'),
+      mkSingle('Generic specimen: loading — same footprint, spinner without layout shift.', 'Title', '', 'loading'),
+      mkSplit2('Generic specimen: 30/70 Back + primary — the canonical split independent of any particular label.', '\u2039', 'Primary Action', '', 'default'),
+      mkSplit3('Generic specimen: three-part secondary + secondary + primary — maximum split complexity, same outer footprint.', '\u27f2', '\u25ce', false, 'Primary Action', 'default'),
+      mkConfirm('Generic specimen: safe choice + confirm choice — reusable two-decision dialog grammar.', 'Safe Choice', 'Confirm Choice', false),
+      mkHold('Generic specimen: hold-to-confirm — reusable progressive-action grammar.', 'Hold to Confirm', 50, false),
+      mkTakeover('Generic specimen: companion/orb temporarily owns commit — even when the interaction changes, no competing second primary.')
+    ];
+    return { items: items };
+  }
+}
+</script>
+</body>
+</html>
